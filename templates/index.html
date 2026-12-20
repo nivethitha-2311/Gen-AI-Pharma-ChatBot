@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pharmacy Chatbot</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eaf4f4;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #cccccc;
+        }
+
+        h1 {
+            text-align: center;
+            color: #087f8c;
+        }
+
+        #chatbox {
+            height: 350px;
+            overflow-y: auto;
+            border: 1px solid #dddddd;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        .user {
+            color: #0759a5;
+            margin: 12px 0;
+        }
+
+        .bot {
+            color: #147d42;
+            margin: 12px 0;
+            white-space: pre-wrap;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 8px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 12px 18px;
+            background: #087f8c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #999999;
+        }
+
+        .warning {
+            font-size: 13px;
+            color: #666666;
+            margin-top: 18px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>💊 Pharmacy Chatbot</h1>
+
+        <p>Ask general questions about medicines
+           and pharmacy information.</p>
+
+        <div id="chatbox">
+            <div class="bot">
+                <b>Pharmacy Bot:</b>
+                Hello! How can I help you today?
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input
+                type="text"
+                id="message"
+                placeholder="Ask your question..."
+                onkeydown="if(event.key==='Enter') sendMessage()"
+            >
+
+            <button id="sendButton" onclick="sendMessage()">
+                Send
+            </button>
+        </div>
+
+        <p class="warning">
+            This chatbot provides general information only.
+            It does not replace advice from a doctor or pharmacist.
+        </p>
+    </div>
+
+    <script>
+        async function sendMessage() {
+            const input = document.getElementById("message");
+            const chatbox = document.getElementById("chatbox");
+            const button = document.getElementById("sendButton");
+
+            const message = input.value.trim();
+
+            if (message === "") {
+                return;
+            }
+
+            const userMessage = document.createElement("div");
+            userMessage.className = "user";
+            userMessage.textContent = "You: " + message;
+            chatbox.appendChild(userMessage);
+
+            input.value = "";
+            button.disabled = true;
+            button.textContent = "Thinking...";
+
+            const botMessage = document.createElement("div");
+            botMessage.className = "bot";
+            botMessage.textContent = "Pharmacy Bot: Please wait...";
+            chatbox.appendChild(botMessage);
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: message
+                    })
+                });
+
+                const data = await response.json();
+
+                botMessage.textContent =
+                    "Pharmacy Bot: " +
+                    (data.answer || "No answer received.");
+
+            } catch (error) {
+                botMessage.textContent =
+                    "Pharmacy Bot: Unable to connect. Please try again.";
+            }
+
+            button.disabled = false;
+            button.textContent = "Send";
+            input.focus();
+            chatbox.scrollTop = chatbox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
