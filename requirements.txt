@@ -4,3 +4,4 @@ langchain-google-genai
 langchain-huggingface
 langchain-core
 sentence-transformers
+gunicorn
